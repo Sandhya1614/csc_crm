@@ -1,0 +1,216 @@
+{% extends 'leads/base.html' %}
+
+
+{% block content %}
+<section class="leads-page">
+    <!-- Module Navigation Tabs -->
+     <nav class="module-tabs">
+        <a href="{% url 'lead_capture_list' %}" class="tab-link active-tab">Lead Capture</a>
+        <a href="{% url 'lead_pipeline_view' %}" class="tab-link">Pipeline View</a>
+        <a href="{% url 'call_logs' %}" class="tab-link">Call-Log</a>
+        <a href="{% url 'followup_shedule' %}" class="tab-link">Follow-Up</a>
+        <a href="{% url 'lead_conversion_report' %}" class="tab-link">Conversion Report</a>
+
+     </nav>
+
+     <!-- Page Header -->  
+      <section class="page-header">
+         <div class="header-left">
+            <h1 class="page-title">Lead Management</h1>
+            <p class="page-subtitle">Manage enquiries, follow-ups and conversions</p>
+         </div>
+
+         <div class="header-right">
+            <a href="{% url 'lead_capture_create' %}" class="btn-primary">+ New Lead</a>
+         </div>
+      </section>
+
+      <!-- Lead Forms -->
+      <section class="lead-form-section">
+
+         <div class="form-card">
+
+            <!-- Header -->
+            <div class="form-header">
+
+               <div class="header-icon">+</div>
+               <div class="header-content">
+                  <h1 class="form-title">{{ page_title }}</h1>
+                  <p class="form-subtitle">Capture enquiry with contact details & course interest</p>
+               </div>
+
+            </div>
+
+            <!-- Form -->
+             <form action="{% if lead %}{% url 'lead_capture_update' lead.id %}{% else %}{% url 'lead_capture_create' %}{% endif %}" method="POST" class="lead-form">
+
+               {% csrf_token %}
+
+               <!-- ROW-1 -->
+
+               <div class="form-row">
+
+                  <div class="form-group">
+                     <label class="form-label">Lead Name</label>
+                     {{ form.lead_name }}
+                  </div>
+
+                  <div class="form-group">
+                     <label class="form-label">Phone Number</label>
+                     {{ form.phone_no }}
+                  </div>
+
+                  <div class="form-group">
+                     <label class="form-label">Email</label>
+                     {{ form.email }}
+                  </div>
+
+               </div>
+
+               <!-- ROW-2 -->
+               <div class="form-row">
+
+                   <div class="form-group">
+                     <label class="form-label">Course Interested</label>
+                     {{ form.course_interested }}
+                  </div>
+
+                  <div class="form-group">
+                     <label class="form-label">Lead Source</label>
+                     {{ form.lead_source }}
+                  </div>
+
+                  <div class="form-group">
+                     <label class="form-label">Enquiry Date</label>
+                     {{ form.enquiry_date }}
+                  </div>
+
+               </div>
+
+               <!-- NOTES -->
+               <div class="form-row">
+                  <div class="form-group full-width">
+                     <label class="form-label">Initial Notes</label>
+                     {{ form.initial_notes }}
+                  </div>
+               </div>
+
+                <!-- ROW 3 -->
+               <div class="form-row">
+
+                  <div class="form-group">
+                     <label class="form-label">Assign To</label>
+                     {% comment %} {{ form.assigned_to }} {% endcomment %}
+    <select name="assigned_to" class="form-control">
+        {% for value, label in form.assigned_to.field.choices %}
+            <option value="{{ value }}" {% if form.assigned_to.value == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+                     
+                  </div>
+
+                  <div class="form-group">
+                     <label class="form-label">Next Follow-Up Date</label>
+                     {{ form.next_followup_date }}
+                  </div>
+
+                  <div class="form-group">
+                     <label class="form-label">Initial Status</label>
+                     {{ form.initial_status }}
+                  </div>
+
+               </div>
+
+               <div class="form-actions">
+                  <a href="{% url 'lead_capture_list' %}" class="btn-cancel">Cancel</a>
+                  <button type="submit" class="btn-submit">Save Lead</button>
+               </div>
+
+             </form>
+
+         </div>
+
+      </section>
+
+      <!-- Search / Filter -->
+       <section class="filter-section">
+         <form method="GET" class="filter-form">
+            <div class="filter-group">
+               <input type="text"
+                      name="search" 
+                      value="{{ search_query }}" 
+                      placeholder="Search leads..." 
+                      class="search-input"
+               >
+            </div>
+            <div class="filter-group">
+               <button type="submit" class="btn-search">Search</button>
+            </div>
+         </form>
+       </section>
+
+      <!-- Status Cards -->
+        <section class="status-section">
+
+         {% for item in status_counts %}
+            <div class="status-card">
+               <h3 class="status-title">
+                  {{ item.initial_status|title }}
+               </h3>
+               <p class="status-number">
+                  {{item.count}}
+               </p>
+            </div>
+         {% endfor %}
+
+        </section>
+
+      <!-- Recent Leads -->
+      <section class="recent-leads-section">
+         <div class="content-card">
+            <div class="card-header">
+               <h2 class="card-title">Recent Leads Today</h2>
+            </div>
+
+            <div class="table-wrapper">
+               <table class="data-table">
+                  <thead>
+                     <tr>
+                        <th>Lead ID</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Course</th>
+                        <th>Status</th>
+                        <th>Follow-Up</th>
+                     </tr>
+                  </thead>
+
+                  <tbody>
+                     {% for lead in recent_leads %}
+                     <tr>
+                        <td>{{ lead.lead_id }}</td>
+                        <td>{{ lead.lead_name }}</td>
+                        <td>{{ lead.phone_no }}</td>
+                        <td>{{ lead.course_interested }}</td>
+                        <td>{{ lead.initial_status|title }}</td>
+                        <td>{{ lead.next_followup_date }}</td>
+                     </tr>
+                     {% empty %}
+                     <tr>
+                        <td colspan="6"> No Leads Today </td>
+                     </tr>
+                     {% endfor %}
+
+                  </tbody>
+
+               </table>
+
+            </div>
+         </div>
+      </section>
+
+</section>
+{% endblock %}
